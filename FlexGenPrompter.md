@@ -20,4 +20,82 @@ O cientista de dados João executa um benchmark complexo comparando três técni
 
 ## Documentação Técnica do Projeto
 
+### Especificação de Requisitos Funcionais
+
+* [RF01] O sistema deve permitir que o usuário realize o upload e o gerenciamento de novos datasets de domínios específicos para uso nos testes.
+
+* [RF02] O sistema deve permitir que o usuário selecione uma ou mais técnicas de engenharia de prompt (estruturadas previamente em fluxos de grafo) para serem avaliadas.
+
+* [RF03] O sistema deve permitir que o usuário selecione o modelo de linguagem (LLM) alvo (ex: GPT-3.5, GPT-4) para a execução do experimento.
+
+* [RF04] O sistema deve permitir que o usuário defina a quantidade exata de amostras (amostragem) do dataset que será processada no experimento.
+
+* [RF05] O sistema deve permitir que o usuário customize as instruções textuais (conteúdo dos nós do grafo) das técnicas selecionadas, sem alterar a estrutura do fluxo.
+
+* [RF06] O sistema deve permitir que o usuário inicie a execução dos experimentos, enviando o processamento para uma fila de tarefas assíncronas (background worker).
+
+* [RF07] O sistema deve permitir que o usuário monitore o status do experimento em tempo real (ex: Pendente, Processando, Concluído, Falha).
+
+* [RF08] O sistema deve permitir que o usuário visualize os textos gerados pelo modelo para cada entrada do dataset processada.
+
+* [RF09] O sistema deve permitir que o usuário compare visualmente as saídas geradas por diferentes configurações (técnicas ou modelos) aplicadas ao mesmo dataset.
+
+### Especificação de Requisitos Não Funcionais
+
+* [RNF01] - Assincronismo: O sistema deve executar todas as tarefas de geração de texto e comunicação com APIs externas em segundo plano (background tasks), utilizando filas de mensagens (via Celery e Redis), para garantir que a interface do usuário permaneça responsiva durante o processamento de datasets longos.
+
+* [RNF02] - Portabilidade: O sistema deve ser empacotável e executável através de containers (Docker e Docker Compose), garantindo que o ambiente de execução (dependências, banco de dados e broker) seja consistente entre diferentes sistemas operacionais (Windows, Linux, macOS).
+
+* [RNF03] - Segurança de Credenciais: O sistema não deve armazenar chaves de acesso a APIs (ex: OpenAI API Key) diretamente no código-fonte. Estas devem ser gerenciadas através de variáveis de ambiente ou arquivos de configuração seguros (.env), garantindo que não sejam expostas em repositórios públicos.
+
+* [RNF04] - Modularidade: A lógica de negócio principal (geração de prompts e grafos) deve estar desacoplada do framework web, residindo em uma biblioteca interna (flexgenprompterlib), facilitando a manutenção e permitindo o uso dos algoritmos via linha de comando (experiment.py) sem dependência direta da interface web.
+
+* [RNF05] - Stack Tecnológico: O backend da aplicação deve ser desenvolvido em linguagem Python, utilizando o framework Django para a camada web e PostgreSQL (ou SQLite para desenvolvimento) para persistência de dados.
+
+* [RNF06] - Tolerância a Falhas de Conexão: O sistema deve ser capaz de lidar com interrupções temporárias na conexão com o Message Broker (Redis) ou com as APIs de LLM, registrando o erro nos logs sem causar o fechamento abrupto (crash) da aplicação principal.
+
+### Estrutura de Diretórios e arquivos
+
+```
+flex-gen-prompter/
+├── core/
+│   ├── migrations/         # Histórico de alterações do esquema do banco de dados (Django)
+│   ├── admin.py            # Configuração da interface administrativa do Django
+│   ├── apps.py             # Configuração da aplicação 'core'
+│   ├── models.py           # Definição das classes de dados (Experimentos, Datasets, Prompts)
+│   ├── tasks.py            # Definição das tarefas assíncronas executadas pelo Celery
+│   ├── views.py            # Lógica das requisições Web e renderização de templates
+│   └── ...
+│
+├── examples/               # Exemplos de uso e scripts de demonstração
+│   └── ...                 # Scripts auxiliares para entender o funcionamento da lib
+│
+├── flexgenprompter/        # Diretório de configuração principal do projeto Django
+│   ├── __init__.py         # Inicializador do pacote
+│   ├── asgi.py             # Configuração para servidores assíncronos
+│   ├── celery.py           # Configuração da instância e broker do Celery
+│   ├── settings.py         # Configurações globais (DB, Apps instalados, Variáveis de ambiente)
+│   ├── urls.py             # Roteamento de URLs do projeto
+│   └── wsgi.py             # Configuração para servidores WSGI (implantação padrão)
+│
+├── flexgenprompterlib/     # Biblioteca interna com a lógica de negócio ("Core Logic")
+│   ├── clients/            # Adaptadores para APIs externas (ex: OpenAI/GPT)
+│   ├── managers/           # Gerenciadores de fluxo e execução
+│   └── ...                 # Lógica de grafos e estruturação de prompts
+│
+├── static/                 # Arquivos estáticos servidos pelo Frontend
+│   ├── css/                # Folhas de estilo
+│   ├── js/                 # Scripts JavaScript para interatividade no navegador
+│   └── img/                # Imagens e ícones
+│
+├── .gitignore              # Arquivos ignorados pelo controle de versão Git
+├── Dockerfile              # Receita para construção da imagem Docker da aplicação
+├── docker-compose.yaml     # Orquestração dos serviços (App Web + Redis + Banco de Dados)
+├── experiment.py           # Script para execução de experimentos via linha de comando (CLI)
+├── manage.py               # Utilitário de linha de comando do Django (ponto de entrada)
+├── pyproject.toml          # Configuração de ferramentas de build (ex: Black, Ruff)
+├── requirements.txt        # Lista de dependências Python necessárias para o projeto
+└── uv.lock                 # Arquivo de bloqueio de versões (gerenciado pelo UV/Pip)
+```
+
 ## Manual de Utilização para Usuários Contemplados
