@@ -102,3 +102,70 @@ flex-gen-prompter/
 
 ## Manual de Utilização para Usuários Contemplados
 
+
+```
+{ 
+  Guia de Instruções:
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  Para [Tarefa 1: Execução Simplificada com Docker] faça:
+  
+  Passo 1: Inicie o ambiente.
+      >>> Se for a primeira execução (construção dos containers):
+      Comando: docker compose up --build -d
+      
+      >>> Se já houver executado anteriormente (apenas iniciar):
+      Comando: docker compose up -d
+
+  Exceções ou potenciais problemas:
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  Se [O Docker não estiver ativo]
+     {
+     É porque: O serviço do Docker Desktop ou Engine não foi iniciado no sistema operacional. Inicie-o antes de rodar os comandos.
+     } 
+}
+```
+
+
+```
+{ 
+  Guia de Instruções:
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  Para [Tarefa 2: Execução Manual sem Docker (Ambiente Local)] faça:
+  
+  Passo 1: Crie um ambiente virtual Python (venv).
+      Comando: python -m venv env
+
+  Passo 2: Inicialize o ambiente venv.
+      Comando: source ./env/bin/activate
+
+  Passo 3: Instale as dependências do projeto.
+      Comando: pip install -r requirements.txt
+
+  Passo 4: Crie as tabelas do banco de dados.
+      Comando: python manage.py migrate
+
+  Passo 5: Instale e inicie o servidor Redis.
+      >>> Opção A: Windows (via WSL) ou Linux
+          1. Atualize os pacotes: sudo apt update
+          2. Instale o Redis: sudo apt install redis-server
+          3. Verifique a instalação: redis-server --version
+          4. Inicie o servidor: sudo service redis-server start
+      
+      >>> Opção B: macOS
+          1. Instale o Redis: brew install redis
+          2. Inicie o servidor: brew services start redis
+
+  Passo 6: Execute o worker do Celery (em um terminal separado com a venv ativa).
+      Comando: celery -A flexgenprompter.celery worker -l info -P gevent
+
+  Passo 7: Execute a aplicação web (em um terminal separado com a venv ativa).
+      Comando: python manage.py runserver
+
+  Exceções ou potenciais problemas:
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  Se [Você estiver no Windows e o comando do Redis não funcionar]
+     {
+     É porque: O Redis nativo não suporta Windows diretamente. É estritamente necessário utilizar o WSL (Windows Subsystem for Linux) para seguir os passos da Opção A.
+     } 
+}
+```
